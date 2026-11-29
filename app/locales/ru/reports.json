@@ -1,0 +1,40 @@
+{
+  "report": {
+    "sheet_stock": "Доступные товары",
+    "sheet_users": "Пользователи",
+    "sheet_orders": "Заказы",
+    "sheet_transactions": "Транзакции",
+    "col_sku": "Артикул",
+    "col_name": "Название",
+    "col_brand": "Бренд",
+    "col_category": "Категория",
+    "col_price": "Цена",
+    "col_stock": "Остаток",
+    "col_stock_value": "Стоимость остатка",
+    "col_active": "Активен",
+    "col_id": "ID",
+    "col_email": "Email",
+    "col_user_name": "Имя",
+    "col_registered": "Регистрация",
+    "col_balance": "Баланс",
+    "col_paid_orders": "Оплаченных заказов",
+    "col_total_spent": "Сумма покупок",
+    "col_order_no": "№",
+    "col_date": "Дата",
+    "col_status": "Статус",
+    "col_amount": "Сумма",
+    "col_address": "Адрес",
+    "col_phone": "Телефон",
+    "col_type": "Тип",
+    "col_order_ref": "Заказ №",
+    "orders_heading": "Заказы пользователя {name}",
+    "tx_heading": "Движение баланса: {name}",
+    "yes": "Да",
+    "no": "Нет",
+    "tx": {
+      "topup": "Пополнение",
+      "payment": "Оплата заказа",
+      "refund": "Возврат"
+    }
+  }
+}

@@ -67,7 +67,7 @@ def _build(sheets: list[Sheet]) -> bytes:
 
         # Заголовок и подзаголовок
         ws.cell(TITLE_ROW, 1, s.heading or s.title)
-        ws.cell(SUBTITLE_ROW, 1, f"Сформировано: {generated:%d.%m.%Y %H:%M}")
+        ws.cell(SUBTITLE_ROW, 1, f"{generated:%d.%m.%Y %H:%M}")
 
         if ncols > 1:
             ws.merge_cells(start_row=TITLE_ROW, start_column=1, end_row=TITLE_ROW, end_column=ncols)
@@ -81,7 +81,7 @@ def _build(sheets: list[Sheet]) -> bytes:
         t.alignment = Alignment(vertical="center", indent=1)
         ws.row_dimensions[TITLE_ROW].height = 28
         sub = ws.cell(SUBTITLE_ROW, 1)
-        sub.font = Font(italic=True, size=9, color="6C757D")
+        sub.font = Font(italic=True, size=12, color="6C757D")
         sub.alignment = Alignment(indent=1)
 
         # Шапка таблицы

@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.dependencies.auth import CurrentAdmin, get_current_admin
+from app.dependencies.lang import Lang
 from app.services import report_service
 from app.utils.errors import AppError
 
@@ -25,22 +26,23 @@ def _xlsx(data: bytes, name: str) -> Response:
 
 
 @router.get("/stock", summary="Остатки на складе (Excel)")
-async def stock(admin: CurrentAdmin, db: AsyncSession = Depends(get_db)):
-    data = await report_service.stock_report(db)
+async def stock(admin: CurrentAdmin, lang: Lang, db: AsyncSession = Depends(get_db)):
+    data = await report_service.stock_report(db, lang)
     audit.info("Выгружен отчёт | отчёт=остатки admin_id={}", admin.id)
     return _xlsx(data, f"stock_{date.today()}.xlsx")
 
 
 @router.get("/users", summary="Все пользователи (Excel)")
-async def users(admin: CurrentAdmin, db: AsyncSession = Depends(get_db)):
-    data = await report_service.users_report(db)
+async def users(admin: CurrentAdmin, lang: Lang, db: AsyncSession = Depends(get_db)):
+    data = await report_service.users_report(db, lang)
     audit.info("Выгружен отчёт | отчёт=все пользователи admin_id={}", admin.id)
     return _xlsx(data, f"users_{date.today()}.xlsx")
 
 
 @router.get("/users/{user_id}", summary="Заказы и транзакции пользователя (Excel)")
-async def user_detail(user_id: int, admin: CurrentAdmin, db: AsyncSession = Depends(get_db)):
-    result = await report_service.user_report(db, user_id)
+async def user_detail(user_id: int, admin: CurrentAdmin, lang: Lang,
+                      db: AsyncSession = Depends(get_db)):
+    result = await report_service.user_report(db, user_id, lang)
     if result is None:
         logger.debug("Отчёт не выгружен | причина=пользователь не найден user_id={}", user_id)
         raise AppError(404, "user_not_found")

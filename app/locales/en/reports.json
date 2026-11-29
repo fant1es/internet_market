@@ -1,0 +1,40 @@
+{
+  "report": {
+    "sheet_stock": "Products",
+    "sheet_users": "Users",
+    "sheet_orders": "Orders",
+    "sheet_transactions": "Transactions",
+    "col_sku": "SKU",
+    "col_name": "Name",
+    "col_brand": "Brand",
+    "col_category": "Category",
+    "col_price": "Price",
+    "col_stock": "Stock",
+    "col_stock_value": "Stock value",
+    "col_active": "Active",
+    "col_id": "ID",
+    "col_email": "Email",
+    "col_user_name": "Name",
+    "col_registered": "Registered",
+    "col_balance": "Balance",
+    "col_paid_orders": "Paid orders",
+    "col_total_spent": "Total spent",
+    "col_order_no": "No.",
+    "col_date": "Date",
+    "col_status": "Status",
+    "col_amount": "Amount",
+    "col_address": "Address",
+    "col_phone": "Phone",
+    "col_type": "Type",
+    "col_order_ref": "Order No.",
+    "orders_heading": "Orders of {name}",
+    "tx_heading": "Balance history: {name}",
+    "yes": "Yes",
+    "no": "No",
+    "tx": {
+      "topup": "Top-up",
+      "payment": "Order payment",
+      "refund": "Refund"
+    }
+  }
+}
