@@ -4,7 +4,7 @@ from decimal import Decimal
 from enum import Enum
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import exists, func, select
+from sqlalchemy import exists, func, select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -37,9 +37,14 @@ def _public_products():
         # Всегда должно быть совпадение по категории и активность товара
         select(Product)
         .join(Category, Product.category_id == Category.id)
-        .where(Product.is_active.is_(True), Category.is_active.is_(True))
+        .outerjoin(Brand, Product.brand_id == Brand.id)
+        .where(
+            Product.is_active.is_(True),
+            Category.is_active.is_(True),
+            # Бренда у товара может не быть; если он есть, он должен быть активным
+            or_(Product.brand_id.is_(None), Brand.is_active.is_(True))
+        )
     )
-
 
 # noinspection PyTypeChecker
 async def _filter_by_options(db: AsyncSession, stmt, option_ids: list[int], category_slug: str | None):
@@ -96,19 +101,16 @@ async def list_products(
     if category:
         stmt = stmt.where(Category.slug == category)
     if search and search.strip():
-        stmt = stmt.where(Product.name.ilike(f"%{search.strip()}%"))
+        stmt = stmt.where(Product.name.icontains(search.strip(), autoescape=True))
     # Фильтруем по price, чтобы учитывалась скидка
     if min_price is not None:
         stmt = stmt.where(Product.price >= min_price)
     if max_price is not None:
         stmt = stmt.where(Product.price <= max_price)
 
-    # JOIN с брендами только когда фильтр задан, ибо есть товары без бренда
+    # Brand уже присоединён в _public_products()
     if brand:
-        stmt = stmt.join(Brand, Product.brand_id == Brand.id).where(
-            Brand.slug.in_(brand),
-            Brand.is_active.is_(True),
-        )
+        stmt = stmt.where(Brand.slug.in_(brand))
     # old_price > price защищает от некорректных данных и совпадает с условием показа карточки товара
     if has_discount:
         stmt = stmt.where(Product.old_price.is_not(None), Product.old_price > Product.price)
