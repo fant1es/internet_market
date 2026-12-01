@@ -9,8 +9,13 @@ from app.schemas.cart import CartOut
 from app.utils.errors import AppError
 
 
-async def _get_cart(db: AsyncSession, user_id: int) -> Cart:
-    cart = await db.scalar(select(Cart).where(Cart.user_id == user_id))
+async def _get_cart(db: AsyncSession, user_id: int, *, lock: bool = False) -> Cart:
+    # lock=True берёт блокировку строки корзины до commit/rollback.
+    # Все изменяющие операции начинаются с неё, поэтому запросы к одной корзине выполняются по очереди
+    stmt = select(Cart).where(Cart.user_id == user_id)
+    if lock:
+        stmt = stmt.with_for_update()
+    cart = await db.scalar(stmt)
     if cart is None:
         raise AppError(404, "cart_not_found")
     return cart
@@ -60,7 +65,7 @@ async def get_cart_out(db: AsyncSession, user_id: int) -> CartOut:
 
 
 async def add_item(db: AsyncSession, user_id: int, product_id: int, quantity: int) -> CartOut:
-    cart = await _get_cart(db, user_id)
+    cart = await _get_cart(db, user_id, lock=True)
 
     product = await db.get(Product, product_id)
     if product is None or not product.is_active:
@@ -81,7 +86,7 @@ async def add_item(db: AsyncSession, user_id: int, product_id: int, quantity: in
 
 
 async def update_item(db: AsyncSession, user_id: int, item_id: int, quantity: int) -> CartOut:
-    cart = await _get_cart(db, user_id)
+    cart = await _get_cart(db, user_id, lock=True)
     item = await _get_own_item(db, cart, item_id)
     _check_stock(item.product, quantity)
     item.quantity = quantity
@@ -90,7 +95,7 @@ async def update_item(db: AsyncSession, user_id: int, item_id: int, quantity: in
 
 
 async def remove_item(db: AsyncSession, user_id: int, item_id: int) -> CartOut:
-    cart = await _get_cart(db, user_id)
+    cart = await _get_cart(db, user_id, lock=True)
     item = await _get_own_item(db, cart, item_id)
     await db.delete(item)
     await db.commit()
