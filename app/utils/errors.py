@@ -47,11 +47,13 @@ async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
     message = translate(f"err.{exc.code}", _lang(request), **exc.params)
 
     if exc.field:
-        detail = [{"loc": ["body", exc.field], "msg": message, "type": "value_error"}]
-    elif exc.extra:
-        detail = {"code": exc.code, "message": message, **exc.extra}
+        # Список в формате pydantic + code, чтобы JS мог получить ключ ошибки
+        detail = [{"loc": ["body", exc.field], "msg": message,
+                   "type": "value_error", "code": exc.code}]
     else:
-        detail = message   # как и раньше: простая строка
+        # Объект: JS берёт code/params в ApiError, message уже переведён
+        detail = {"code": exc.code, "message": message,
+                  "params": exc.params, **exc.extra}
     return JSONResponse(status_code=exc.status_code,
                         content={"detail": jsonable_encoder(detail)},
                         headers=exc.headers)

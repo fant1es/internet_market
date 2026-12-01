@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from starlette.staticfiles import StaticFiles
 
 from app.routers import pages, products, brands, categories, carts, balance, orders, admin_reports, admin_attributes, \
@@ -9,6 +10,7 @@ from app.routers.auth import auth_router
 from app.routers import users
 from app.logging_setup import setup_logging
 from app.middleware import request_id_middleware, lang_middleware
+from app.utils.errors import AppError, app_error_handler, validation_error_handler
 
 app = FastAPI()
 app.include_router(auth_router)
@@ -34,6 +36,9 @@ setup_logging()
 
 app.middleware("http")(request_id_middleware)
 app.middleware("http")(lang_middleware)
+
+app.add_exception_handler(AppError, app_error_handler)
+app.add_exception_handler(RequestValidationError, validation_error_handler)
 
 @app.get("/health")
 def health():

@@ -7,11 +7,23 @@ function t(key, params) {
 
 class ApiError extends Error {
   constructor(status, data) {
-      // При передаче обьекта нужно обрабатывать его, чтобы не было сообщения [object Object]
-      const detail = data?.detail;
-      super(typeof detail === "string" ? detail : detail?.message || `HTTP ${status}`);
-      this.status = status;
-      this.data = data;
+    const detail = data?.detail;
+    const isList = Array.isArray(detail);
+    const isObj = !!detail && typeof detail === "object" && !isList;
+
+    // Сервер уже переводит текст на язык запроса, поэтому здесь только собираем его
+    let message;
+    if (typeof detail === "string") message = detail;
+    else if (isObj) message = detail.message;
+    else if (isList) message = detail.map((e) => e.msg).join("; ");
+    message ||= `HTTP ${status}`;
+
+    super(message);
+    this.status = status;
+    this.data = data;
+    // Ключ ошибки и параметры подстановки ({available}, {name}, {count}...)
+    this.code = isObj ? (detail.code ?? null) : (isList ? (detail[0]?.code ?? null) : null);
+    this.params = isObj ? (detail.params ?? {}) : {};
   }
 }
 
@@ -53,14 +65,8 @@ function escapeHtml(str) {
 
 function errorText(err) {
   const detail = err.data?.detail;
-  if (Array.isArray(detail)) {
-    return detail.map(e => e.msg).join("; ");
-  }
-  // Отдельная обработка для обьектов
-  if (detail && typeof detail === "object") {
-    return detail.message || err.message;
-  }
-  return detail || err.message;
+  if (Array.isArray(detail)) return detail.map((e) => e.msg).join("; ");
+  return err.message; // для объектов и строк уже собрано в ApiError
 }
 
 function formatPrice(price) {

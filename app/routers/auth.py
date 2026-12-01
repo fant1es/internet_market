@@ -1,11 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.responses import Response
 
 from app.database import get_db
 from app.dependencies.auth import CurrentUser
+from app.i18n import DEFAULT, translate
 from app.schemas.auth import LoginSchema, RegisterSchema, UserOut, ConfirmEmailSchema
 from app.services import user_service
 from app.utils.auth_cookie import set_auth_cookie
@@ -31,17 +32,19 @@ async def get_me(user: CurrentUser):
 
 
 @auth_router.post("/logout")
-async def logout(response: Response):
+async def logout(request: Request, response: Response):
     response.delete_cookie(key="access_token")
-    return {"detail": "Вы вышли из аккаунта"}
+    lang = getattr(request.state, "lang", DEFAULT)
+    return {"detail": translate("msg.logged_out", lang)}
 
 
 @auth_router.post("/confirm-email")
 async def confirm_email(data: ConfirmEmailSchema, db: Annotated[AsyncSession, Depends(get_db)],
-                        response: Response):
+                        request: Request, response: Response):
     # Об успехе пишет сам сервис (audit)
     await user_service.confirm_email_change(db, data.token)
 
     # Удаляем куки, т.к. после подтверждения сессия будет убита
     response.delete_cookie(key="access_token")
-    return {"detail": "Почта изменена. Войдите с новым адресом"}
+    lang = getattr(request.state, "lang", DEFAULT)
+    return {"detail": translate("msg.email_changed", lang)}
