@@ -1,4 +1,6 @@
 import asyncio
+
+from app.logging_setup import setup_logging
 from app.services.email_service import send_email
 
 async def main():
@@ -10,4 +12,5 @@ async def main():
     )
     print("OK" if ok else "FAIL, смотри лог")
 
+setup_logging()
 asyncio.run(main())
