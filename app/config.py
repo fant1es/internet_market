@@ -27,7 +27,9 @@ class Settings(BaseSettings):
 
     email_token_ttl_minutes: int = 30
 
+    TZ: str = "Europe/Minsk"
+
     # Без extra=ignore строго требует все поля из файла окружения
-    model_config = SettingsConfigDict(env_file='.env')
+    model_config = SettingsConfigDict(env_file='.env.docker')
 
 settings = Settings()
