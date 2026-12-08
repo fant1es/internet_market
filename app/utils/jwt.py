@@ -24,7 +24,6 @@ def decode_access_token(token: str) -> dict:
         raise AppError(401, "token_expired")
     except JWTError as e:
         # Неверная подпись или повреждённый токен сам не получается, поэтому WARNING
-        # Токен в лог не пишем
         logger.warning("Токен отклонён | причина=невалидный токен ({})", e)
         raise AppError(401, "invalid_token")
     return payload

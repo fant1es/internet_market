@@ -5,7 +5,7 @@ from app.services.email_service import send_email
 
 async def main():
     ok = await send_email(
-        to="your_email@gmail.com",
+        to="your_emailgmail.com",
         subject="Тест SMTP",
         text="SMTP работает",
         html="<b>SMTP работает</b>",

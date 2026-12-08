@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 from app.config import settings
 from app.database import Base
 
-# Нужен, чтобы реально исполнить файлы с моедлями данных для alembic
+# Нужен, чтобы реально исполнить файлы с моделями данных для alembic
 from app import models  # noqa: F401
 
 # this is the Alembic Config object, which provides

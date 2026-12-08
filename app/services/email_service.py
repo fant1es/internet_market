@@ -35,10 +35,10 @@ async def send_email(to: str, subject: str, text: str,
             start_tls=settings.smtp_starttls,
             timeout=10
         )
-    except (aiosmtplib.SMTPException, OSError):
+    except (aiosmtplib.SMTPException, aiosmtplib.errors.SMTPRecipientsRefused, OSError):
         # Ошибка проглочена (возвращаем False), поэтому здесь нужен traceback.
         # Адрес маскируем: полный email в логах не храним
-        logger.exception("Не удалось отправить письмо | получатель={} тема={}", mask_email(to), subject)
+        logger.error("Не удалось отправить письмо | получатель={} тема={}", mask_email(to), subject)
         return False
 
     logger.info("Письмо отправлено | получатель={} тема={}", mask_email(to), subject)

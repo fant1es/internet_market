@@ -48,7 +48,7 @@ _STRINGS = {code: _load(code) for code in SUPPORTED}
 
 
 def translate(key: str, lang: str = DEFAULT, **params) -> str:
-    # Получаем нужный язык, затем русский, затем сам ключ
+    # Получаем нужный язык, затем язык по умолчанию, затем сам ключ
     text = _STRINGS.get(lang, {}).get(key) or _STRINGS[DEFAULT].get(key, key)
     return text.format(**params) if params else text
 
@@ -63,7 +63,8 @@ def js_strings(lang: str, admin: bool = False) -> dict:
 
 
 def detect_lang(request) -> str:
-    # cookie, затем Accept-Language, затем русский
+    """ Определяет язык сначала из cookie, потом из Accept-Language,
+    в конце из языка по умолчанию."""
     code = request.cookies.get(COOKIE)
     if code in SUPPORTED:
         return code
@@ -75,7 +76,6 @@ def detect_lang(request) -> str:
 
 
 def safe_back_url(referer: str | None) -> str:
-    """Из Referer берём только путь и query, чтобы не получить open redirect."""
     if not referer:
         return "/"
     p = urlparse(referer)

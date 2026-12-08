@@ -10,7 +10,7 @@ from app.i18n import DEFAULT, translate
 
 class AppError(HTTPException):
     """
-    HTTPException, которая хранит код ошибки вместо готового текста.
+    Класс для хранения кода ошибки вместо готового текста.
     Текст подбирается в app_error_handler по языку запроса, чтобы сервисам не нужно было знать язык.
     """
 
@@ -24,8 +24,7 @@ class AppError(HTTPException):
 
 
 class ValidationCode(ValueError):
-    """Ошибка валидатора схемы с кодом вместо текста.
-    Pydantic кладёт исключение в ctx["error"], validation_error_handler берёт из него код и параметры.
+    """Класс для ошибки валидатора схемы с кодом вместо текста.
     Текст ищется в словаре по ключу err.validation.<код>."""
 
     def __init__(self, code: str, **params):
@@ -97,8 +96,7 @@ def _validation_message(error: dict, lang: str) -> str:
 
 
 async def validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
-    """422 в прежнем формате, но с переведёнными сообщениями.
-    Поле input в ответ не попадает (в нём могут быть пароли)."""
+    """Обработка ошибок валидации схем и выдача JSON"""
     lang = _lang(request)
     errors = [{"loc": list(e["loc"]), "msg": _validation_message(e, lang), "type": e["type"]}
               for e in exc.errors()]
