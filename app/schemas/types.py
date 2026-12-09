@@ -7,10 +7,10 @@ from pydantic import AfterValidator, StringConstraints, EmailStr
 
 from app.utils.errors import ValidationCode
 
-DEFAULT_REGION = "BY"  # Для номеров без кода страны:
+DEFAULT_REGION = "BY"  # Для номеров без кода страны
 _ALLOWED_CHARS = re.compile(r"^[\d\s\-().+]+$")
 _MOBILE_TYPES = {PhoneNumberType.MOBILE, PhoneNumberType.FIXED_LINE_OR_MOBILE}
-_NAME_RE = re.compile(r"^(?=.*[^\W\s\d_])[A-Za-zА-Яа-яёЁ\s]+$")
+_NAME_RE = re.compile(r"^(?=.*[^\W\s\d_])[A-Za-zА-Яа-яёЁ\-\s]+$")
 
 _PASSWORD_MIN_LEN = 8
 _PASSWORD_MAX_LEN = 128
