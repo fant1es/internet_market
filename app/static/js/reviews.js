@@ -89,7 +89,7 @@
                 const msg = can.reason === "already_reviewed"
                     ? t("js.reviews.already_reviewed")
                     : t("js.reviews.buyers_only");
-                formBox.innerHTML = `<div class="text-muted"><a href="/login">${t("js.reviews.login_link")}</a>${t("js.reviews.login_rest")}</div>`;
+                formBox.innerHTML = `<div class="text-muted">${msg}</div>`;
                 return;
             }
         }
