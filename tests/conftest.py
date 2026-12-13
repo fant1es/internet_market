@@ -79,9 +79,6 @@ async def isolated_sessions(client, db_session):
     yield
     await engine.dispose()
 
-# region --- Авторизованные клиенты ------------------------------------------------
-# Cookie хранятся внутри каждого AsyncClient, поэтому для каждой роли свой клиент.
-# Все клиенты работают с одним приложением и одной тестовой сессией
 
 async def _create_user(session, email: str, role: UserRole) -> User:
     """Создаёт пользователя напрямую в БД без регистрации.
@@ -126,13 +123,9 @@ async def other_user_client(client, db_session):
     ac = await _login("other@example.com")
     yield ac
     await ac.aclose()
-# endregion
 
 
-# region --- Фабрики тестовых данных -----------------------------------------------
-# Каждая фабрика сама подбирает уникальные slug/sku, переопределить можно любое поле:
-#     await make_product(name="Особый", is_active=False)
-
+#  --- Фабрики тестовых данных -----------------------------------------------
 @pytest_asyncio.fixture(scope="function")
 async def make_category(db_session):
     counter = itertools.count(1)
@@ -195,4 +188,3 @@ async def make_product(db_session, make_category):
         return product
 
     return _make
-# endregion
